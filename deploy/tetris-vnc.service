@@ -1,0 +1,17 @@
+[Unit]
+Description=Tetris Box - virtual screen + VNC server (display :1)
+After=network.target
+
+[Service]
+Type=simple
+User=@USER@
+Environment=VNC_GEOMETRY=480x640
+EnvironmentFile=-/etc/default/tetris-box
+# 화면 :1 을 만들고 VNC(5901)는 라즈베리파이 안에서만 접속 허용 (외부는 noVNC 6080으로)
+ExecStart=@XVNC@ :1 -geometry ${VNC_GEOMETRY} -depth 24 -rfbport 5901 -localhost \
+    -SecurityTypes None -AlwaysShared -desktop "Tetris Box"
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

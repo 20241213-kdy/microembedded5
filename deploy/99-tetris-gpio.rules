@@ -1,0 +1,2 @@
+# Tetris Box: gpio 그룹 사용자가 /dev/gpiochip* 를 쓸 수 있게 함
+SUBSYSTEM=="gpio", KERNEL=="gpiochip*", GROUP="gpio", MODE="0660"

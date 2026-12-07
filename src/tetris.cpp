@@ -5,7 +5,7 @@
 
 namespace {
 
-constexpr int SOFT_DROP_MS = 40;
+constexpr int SOFT_DROP_MS = 80;
 
 struct Shape {
     int n;

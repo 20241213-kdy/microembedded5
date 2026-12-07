@@ -1,0 +1,14 @@
+[Unit]
+Description=Tetris Box - noVNC web viewer (port 6080)
+Wants=tetris-vnc.service
+After=tetris-vnc.service network-online.target
+
+[Service]
+Type=simple
+User=@USER@
+ExecStart=@WEBSOCKIFY@ --web=/usr/share/novnc 6080 localhost:5901
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

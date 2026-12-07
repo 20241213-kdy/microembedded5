@@ -1,0 +1,23 @@
+[Unit]
+Description=Tetris Box game
+# PWM 준비 후 실행. PWM 설정이 실패해도 게임은 소리 없이 실행됨 (Wants)
+Wants=tetris-pwm.service
+After=tetris-pwm.service network.target systemd-user-sessions.service display-manager.service
+StartLimitIntervalSec=300
+StartLimitBurst=20
+
+[Service]
+Type=simple
+User=@USER@
+Group=@GROUP@
+SupplementaryGroups=@GROUPS@
+WorkingDirectory=@PROJECT@
+Environment=TETRIS_DIR=@PROJECT@
+EnvironmentFile=-/etc/default/tetris-box
+ExecStart=/usr/local/lib/tetris-box/tetris-launch.sh
+# 화면 문제 등으로 비정상 종료하면 3초 뒤 재시작. ESC로 정상 종료하면 재시작하지 않음
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

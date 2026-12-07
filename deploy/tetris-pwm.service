@@ -1,0 +1,13 @@
+[Unit]
+Description=Tetris Box - export hardware PWM for the buzzer (GPIO18)
+After=sysinit.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+Environment=TETRIS_PWMCHIP=0
+EnvironmentFile=-/etc/default/tetris-box
+ExecStart=/usr/local/lib/tetris-box/pwm_setup.sh ${TETRIS_PWMCHIP} 0 @USER@
+
+[Install]
+WantedBy=multi-user.target

@@ -40,3 +40,20 @@
 2. 부팅할 때마다: `sudo scripts/pwm_setup.sh`  (PWM 채널 export + 권한 부여)
 3. 실행: `./build/tetris` (옵션 `--no-sound`, `--pwmchip N`)
 - 블록 고정: 짧은 삑 / 줄 삭제: 올라가는 음(줄 수가 많을수록 길게) / 게임 오버: 내려가는 음
+
+## 부팅 시 자동 실행 (systemd)
+부팅 시 `tetris-pwm.service`(GPIO18 PWM 설정)가 먼저 완료된 뒤 `tetris.service`(`--score /var/lib/tetris/highscore.txt`)가 순서대로 실행됩니다.
+
+    sudo ./systemd/install.sh             # noVNC 웹 접속용 (run_remote.sh, 기본)
+    sudo ./systemd/install.sh --hdmi      # HDMI 직결 콘솔용 (SDL_VIDEODRIVER=kmsdrm)
+    sudo ./systemd/install.sh --desktop   # X11 데스크톱 환경(graphical.target) 사용 시
+
+설치 후 확인 및 제어:
+
+    sudo systemctl start tetris.service
+    systemctl status tetris-pwm.service tetris.service
+    journalctl -u tetris-pwm.service -u tetris.service -b
+
+기본 noVNC 모드로 실행 중이면 `http://localhost:6080/vnc.html?autoconnect=1`(포트 포워딩) 또는 `http://<라즈베리파이IP>:6080/vnc.html?autoconnect=1`로 바로 접속할 수 있습니다. (수동으로 띄운 `./run_remote.sh`가 있다면 먼저 종료한 뒤 `systemctl start` 하세요.)
+
+부저 PWM을 사용하려면 `/boot/firmware/config.txt`에 `dtoverlay=pwm,pin=18,func=2`가 추가되어 있어야 하며, 실행 사용자는 `gpio`(HDMI 모드는 `video`, `render`, `input` 포함) 그룹에 속해 있어야 합니다.
