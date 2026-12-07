@@ -16,6 +16,13 @@ struct Piece {
     std::array<std::array<uint8_t, 4>, 4> m{};
 };
 
+// 게임에서 발생한 이벤트 (LED/부저 등 출력 장치가 가져다 씀)
+struct GameEvents {
+    int linesCleared = 0;     // 이번에 지운 줄 수
+    bool pieceLocked = false; // 블록이 고정됨
+    bool gameOver = false;    // 게임 오버 발생
+};
+
 // 입력/화면과 무관한 순수 게임 로직
 class Game {
 public:
@@ -29,6 +36,7 @@ public:
     bool moveRight();
     bool rotate();
     void togglePause();
+    GameEvents takeEvents();  // 마지막 호출 이후의 이벤트를 반환하고 비움
 
     State state() const { return state_; }
     int cell(int x, int y) const { return board_[y][x]; }  // 0=빈칸, 1..7=블록 종류+1
@@ -57,5 +65,6 @@ private:
     int accMs_ = 0;
     std::vector<int> bag_;
     std::mt19937 rng_{std::random_device{}()};
+    GameEvents events_;
     std::string scorePath_;
 };

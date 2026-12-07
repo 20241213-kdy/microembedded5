@@ -1,4 +1,4 @@
-# Tetris Box (1단계: 게임 + GPIO 버튼, 부저/LED 제외)
+# Tetris Box (게임 + GPIO 버튼 + LED, 부저 제외)
 
 ## 의존성 (Ubuntu / Raspberry Pi)
     sudo apt install clang cmake pkg-config libsdl2-dev libgpiod-dev   # libgpiod 1.6.x, 2.x 모두 지원
@@ -27,3 +27,9 @@
 | 종료 | - | Esc |
 
 게임 오버 화면에서는 회전 또는 일시정지 버튼으로 다시 시작합니다.
+
+## LED (GPIO25, 물리 핀 22)
+    GPIO25 -> 220~330옴 저항 -> LED 긴 다리(+), LED 짧은 다리(-) -> GND
+- 줄 삭제: 지운 줄 수만큼 빠르게 깜빡 (1~4회)
+- 게임 오버: 느리게 3회 깜빡
+- GPIO를 열 수 없으면 LED 없이 계속 실행됩니다.

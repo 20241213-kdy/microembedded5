@@ -7,6 +7,7 @@
 #include <string>
 
 #include "gpio.hpp"
+#include "led.hpp"
 #include "renderer.hpp"
 #include "tetris.hpp"
 
@@ -15,6 +16,8 @@ enum Btn { LEFT, RIGHT, ROTATE, DROP, PAUSE, BTN_COUNT };
 
 // 보고서의 핀 할당안 (BCM): 좌 17, 우 27, 회전 22, 낙하 23, 일시정지 24
 constexpr std::array<unsigned int, BTN_COUNT> GPIO_PINS = {17, 27, 22, 23, 24};
+
+constexpr unsigned int LED_PIN = 25;  // GPIO25 (물리 핀 22), 220~330Ω 직렬 저항
 
 constexpr int DAS_MS = 170;  // 좌우 키를 누르고 있을 때 반복 시작까지 지연
 constexpr int ARR_MS = 50;   // 반복 간격
@@ -54,6 +57,10 @@ int main(int argc, char** argv) {
     GpioButtons gpio;
     if (useGpio && !gpio.open(chipPath.c_str(), GPIO_PINS))
         std::fprintf(stderr, "GPIO unavailable, using keyboard only\n");
+
+    Led led;
+    if (useGpio && !led.open(chipPath.c_str(), LED_PIN))
+        std::fprintf(stderr, "LED unavailable (GPIO%u), continuing without LED\n", LED_PIN);
 
     std::array<bool, BTN_COUNT> prevDown{};
     std::array<int, BTN_COUNT> holdMs{}, nextRepeat{};
@@ -115,10 +122,17 @@ int main(int argc, char** argv) {
             }
         }
 
+        // 게임 이벤트 -> LED 효과
+        GameEvents ev = game.takeEvents();
+        if (ev.linesCleared > 0) led.blink(ev.linesCleared, 80, 80, now);  // 지운 줄 수만큼 깜빡
+        if (ev.gameOver) led.blink(3, 300, 200, now);
+        led.update(now);
+
         renderer.draw(game);
         SDL_Delay(2);  // vsync 미사용(소프트웨어 렌더러) 시 CPU 점유 완화
     }
 
+    led.set(false);
     SDL_Quit();
     return 0;
 }

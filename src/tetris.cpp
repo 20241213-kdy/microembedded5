@@ -56,6 +56,7 @@ void Game::reset() {
     accMs_ = 0;
     bag_.clear();
     state_ = State::Playing;
+    events_ = GameEvents{};
     next_ = makePiece(drawFromBag());
     spawn();
 }
@@ -77,6 +78,7 @@ void Game::spawn() {
     cur_.y = 0;
     if (collides(cur_)) {
         state_ = State::GameOver;
+        events_.gameOver = true;
         saveHighScore();
     }
 }
@@ -123,6 +125,12 @@ void Game::togglePause() {
     else if (state_ == State::Paused) state_ = State::Playing;
 }
 
+GameEvents Game::takeEvents() {
+    GameEvents e = events_;
+    events_ = GameEvents{};
+    return e;
+}
+
 Piece Game::ghost() const {
     Piece g = cur_;
     for (;;) {
@@ -162,6 +170,8 @@ void Game::lockPiece() {
     score_ += POINTS[cleared] * level_;
     lines_ += cleared;
     level_ = lines_ / 10 + 1;
+    events_.pieceLocked = true;
+    events_.linesCleared += cleared;
     spawn();
 }
 
