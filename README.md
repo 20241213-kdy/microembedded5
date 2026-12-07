@@ -1,4 +1,4 @@
-# Tetris Box (게임 + GPIO 버튼 + LED, 부저 제외)
+# Tetris Box (게임 + GPIO 버튼 + LED + 패시브 부저)
 
 ## 의존성 (Ubuntu / Raspberry Pi)
     sudo apt install clang cmake pkg-config libsdl2-dev libgpiod-dev   # libgpiod 1.6.x, 2.x 모두 지원
@@ -33,3 +33,10 @@
 - 줄 삭제: 지운 줄 수만큼 빠르게 깜빡 (1~4회)
 - 게임 오버: 느리게 3회 깜빡
 - GPIO를 열 수 없으면 LED 없이 계속 실행됩니다.
+
+## 패시브 부저 (GPIO18 = 하드웨어 PWM0, 물리 핀 12)
+    GPIO18 -> 부저(+), 부저(-) -> GND
+1. `/boot/firmware/config.txt` 맨 아래에 `dtoverlay=pwm,pin=18,func=2` 추가 후 `sudo reboot`
+2. 부팅할 때마다: `sudo scripts/pwm_setup.sh`  (PWM 채널 export + 권한 부여)
+3. 실행: `./build/tetris` (옵션 `--no-sound`, `--pwmchip N`)
+- 블록 고정: 짧은 삑 / 줄 삭제: 올라가는 음(줄 수가 많을수록 길게) / 게임 오버: 내려가는 음

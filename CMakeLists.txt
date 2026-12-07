@@ -15,7 +15,8 @@ add_executable(tetris
   src/tetris.cpp
   src/renderer.cpp
   src/gpio.cpp
-  src/led.cpp)
+  src/led.cpp
+  src/buzzer.cpp)
 
 target_compile_options(tetris PRIVATE -Wall -Wextra)
 target_link_libraries(tetris PRIVATE PkgConfig::SDL2)

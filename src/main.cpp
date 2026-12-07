@@ -3,9 +3,11 @@
 #include <algorithm>
 #include <array>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <string>
 
+#include "buzzer.hpp"
 #include "gpio.hpp"
 #include "led.hpp"
 #include "renderer.hpp"
@@ -25,17 +27,22 @@ constexpr int ARR_MS = 50;   // 반복 간격
 int main(int argc, char** argv) {
     bool fullscreen = false;
     bool useGpio = true;
+    bool useSound = true;
+    int pwmChip = 0;
     std::string scorePath = "highscore.txt";
     std::string chipPath = "/dev/gpiochip0";
 
     for (int i = 1; i < argc; ++i) {
         if (!std::strcmp(argv[i], "--fullscreen")) fullscreen = true;
         else if (!std::strcmp(argv[i], "--no-gpio")) useGpio = false;
+        else if (!std::strcmp(argv[i], "--no-sound")) useSound = false;
+        else if (!std::strcmp(argv[i], "--pwmchip") && i + 1 < argc) pwmChip = std::atoi(argv[++i]);
         else if (!std::strcmp(argv[i], "--score") && i + 1 < argc) scorePath = argv[++i];
         else if (!std::strcmp(argv[i], "--chip") && i + 1 < argc) chipPath = argv[++i];
         else {
             std::fprintf(stderr,
-                         "usage: %s [--fullscreen] [--no-gpio] [--score FILE] [--chip /dev/gpiochipN]\n",
+                         "usage: %s [--fullscreen] [--no-gpio] [--no-sound] [--pwmchip N] [--score FILE] "
+                         "[--chip /dev/gpiochipN]\n",
                          argv[0]);
             return 1;
         }
@@ -61,6 +68,12 @@ int main(int argc, char** argv) {
     Led led;
     if (useGpio && !led.open(chipPath.c_str(), LED_PIN))
         std::fprintf(stderr, "LED unavailable (GPIO%u), continuing without LED\n", LED_PIN);
+
+    Buzzer buzzer;  // GPIO18 = PWM0 채널 0
+    if (useSound) {
+        std::string dir = "/sys/class/pwm/pwmchip" + std::to_string(pwmChip) + "/pwm0";
+        if (!buzzer.open(dir)) std::fprintf(stderr, "Buzzer unavailable, continuing without sound\n");
+    }
 
     std::array<bool, BTN_COUNT> prevDown{};
     std::array<int, BTN_COUNT> holdMs{}, nextRepeat{};
@@ -122,17 +135,22 @@ int main(int argc, char** argv) {
             }
         }
 
-        // 게임 이벤트 -> LED 효과
+        // 게임 이벤트 -> LED / 부저 효과 (우선순위: 게임오버 > 줄삭제 > 고정)
         GameEvents ev = game.takeEvents();
         if (ev.linesCleared > 0) led.blink(ev.linesCleared, 80, 80, now);  // 지운 줄 수만큼 깜빡
         if (ev.gameOver) led.blink(3, 300, 200, now);
+        if (ev.gameOver) buzzer.playGameOver(now);
+        else if (ev.linesCleared > 0) buzzer.playLineClear(ev.linesCleared, now);
+        else if (ev.pieceLocked) buzzer.playLock(now);
         led.update(now);
+        buzzer.update(now);
 
         renderer.draw(game);
         SDL_Delay(2);  // vsync 미사용(소프트웨어 렌더러) 시 CPU 점유 완화
     }
 
     led.set(false);
+    buzzer.stop();
     SDL_Quit();
     return 0;
 }
